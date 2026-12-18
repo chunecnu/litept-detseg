@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://chunecnu.github.io/litept-detseg/poster.jpg">
 <link rel="icon" href="mark.svg">
 <link rel="preload" as="image" href="joint.webp">
-<link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script src="app.js?v=2" defer></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -54,15 +54,22 @@
 </section>
 <div class="tint"><section id="architecture" class="wrap">
 <div class="head"><div><p class="kicker">02 &nbsp; / &nbsp; SYSTEM DESIGN</p><h2 data-en="Inside the pipeline">多帧感知架构</h2></div>
-<p data-en="The V2.1 pipeline takes up to 10 scans on nuScenes and 3 on Waymo. Both branches share a single encoder pass. The tracker consumes detections in chronological order.">V2.1 在 nuScenes 上最多聚合 10 帧，在 Waymo 上最多聚合 3 帧。一次编码后，分割和检测分支交换特征，跟踪器按时间顺序关联检测结果。</p></div>
+<p data-en="One LitePT-S encoder serves two branches. Point features enrich the bird’s-eye view (BEV), and the feature pyramid returns context to each point. The diagram uses the 10-scan nuScenes configuration. Waymo uses up to three scans.">LitePT-S 只编码一次。点特征为鸟瞰图（BEV）补充几何细节，特征金字塔再把场景信息传回各点。图中参数对应 nuScenes 10 帧配置，Waymo 最多使用 3 帧。</p></div>
 <figure class="diagram">
-<picture><source id="compact" media="(max-width:760px)" srcset="flow-zh-mobile.svg"><img id="flow" src="flow-zh.svg" width="1180" height="354" alt="多帧输入 → LitePT-S → 点级分割与 BEV 检测 → 在线跟踪与 ROS 2 发布"></picture>
-<figcaption><span>LitePT-DetSeg &nbsp; / &nbsp; V2.1</span><a id="openSvg" href="flow-zh.svg" target="_blank" rel="noopener"><span data-en="Open SVG">查看矢量原图</span> ↗</a></figcaption>
+<div class="plate"><b>LitePT-DetSeg &nbsp; / &nbsp; V2.1</b><span>nuScenes</span></div>
+<picture><source id="compact" media="(max-width:760px)" srcset="flow-zh-mobile.svg?v=2"><img id="flow" src="flow-zh.svg?v=2" width="1200" height="760" alt="多帧输入、共享编码、点与 BEV 双向融合、在线跟踪和同步发布"></picture>
+<figcaption><div class="key"><span data-en="Points">点分支</span><span data-en="BEV">BEV 分支</span><span data-en="Tracking">在线跟踪</span></div><a id="openSvg" href="flow-zh.svg?v=2" target="_blank" rel="noopener"><span data-en="Open SVG">查看矢量原图</span> ↗</a></figcaption>
 </figure>
-<div class="methods">
-<article><h3 data-en="Temporal alignment">多帧对齐</h3><p data-en="Transform earlier scans into the current LiDAR frame using ego poses. Encode each point’s age and prioritize current points when scans share a 5 cm voxel.">用自车位姿将历史扫描变换到当前雷达坐标系，为每个点附加时间差。当前点与历史点落入同一 5 cm 体素时，优先保留当前点。</p></article>
-<article><h3 data-en="Point and BEV fusion">点特征与鸟瞰图融合</h3><p data-en="Project point features onto the BEV grid. Sample the feature pyramid at each current point and gate the update. Six grouped heads predict ten object classes on nuScenes.">将点特征投影到鸟瞰图（BEV），再从特征金字塔双线性采样，经门控更新当前点特征。nuScenes 检测头分 6 组预测 10 类目标。</p></article>
-<article><h3 data-en="Online association">在线轨迹关联</h3><p data-en="A Kalman filter predicts motion in world coordinates. Hungarian matching assigns high-confidence boxes first. Weaker boxes can continue existing tracks but cannot start new ones.">卡尔曼滤波在世界坐标系预测目标位置，匈牙利算法优先匹配高置信度框。低置信度框只用于续接已有轨迹，避免由弱检测创建新 ID。</p></article>
+<div class="method-tabs">
+<button type="button" aria-pressed="true" aria-controls="method0"><small>01</small><span data-en="Scan alignment">时序输入</span></button>
+<button type="button" aria-pressed="false" aria-controls="method1"><small>02</small><span data-en="Feature exchange">特征交互</span></button>
+<button type="button" aria-pressed="false" aria-controls="method2"><small>03</small><span data-en="Joint prediction">联合预测</span></button>
+<button type="button" aria-pressed="false" aria-controls="method3"><small>04</small><span data-en="Tracking &amp; ROS">跟踪部署</span></button>
+</div><div class="methods">
+<article id="method0"><div><h3 data-en="How are past scans aligned?">历史扫描如何对齐到当前帧？</h3><p data-en="Past points move through world coordinates into the current LiDAR frame. Each point keeps its intensity and age. With nine full history scans, the latest two share 32,000 samples and the other seven share the remainder.">将历史点先变换到世界坐标系，再投到当前雷达坐标系。每个点保留反射强度和时间差。历史点充足时，最近两帧共分配 32,000 个点，其余七帧共享剩余预算。</p></div><aside><strong>T = T(now)⁻¹ · T(past)</strong><p data-en="550 ms age limit · stop at a 160 ms gap">最多 550 ms 历史 · 相邻间隔达到 160 ms 时截断</p></aside></article>
+<article id="method1"><div><h3 data-en="How do points and BEV exchange features?">点特征和 BEV 如何互补？</h3><p data-en="C2, C3 and C4 each project to 32 channels before XY pooling. Current points add a residual to BEV. At each point, a gate weights the bilinearly sampled pyramid features. Points outside the detection area retain their original features.">将 C2、C3、C4 分别投影至 32 通道，按 XY 网格聚合。当前点特征压缩后写入 BEV。随后在各点位置双线性采样 FPN 特征，由门控决定回写强度，检测范围外保留原点特征。</p></div><aside><strong>256 × 256 × 64</strong><p data-en="BEV grid · 0.4 m per cell · ±51.2 m per axis">BEV 网格 · 0.4 m / 格 · 两轴范围 ±51.2 m</p></aside></article>
+<article id="method2"><div><h3 data-en="What does one encoder pass predict?">一次编码产生哪些预测？</h3><p data-en="The segmentation head maps 16-class predictions back to original points by inverse indexing. Six heads cover ten object classes. Each predicts a center heatmap, geometry, velocity and localization quality. Rotated NMS runs per class.">分割头预测当前帧体素的 16 类语义，再按逆索引还原到原始点。检测头将 10 类目标分为 6 组，分别预测中心热图、几何参数、平面速度和定位质量。解码后按类别进行旋转框非极大值抑制。</p></div><aside><strong>8 + 2 + 1</strong><p data-en="Regression per group · geometry / velocity / quality">每组回归通道 · 几何 / 速度 / 定位质量</p></aside></article>
+<article id="method3"><div><h3 data-en="When can a weak detection extend a track?">低分检测框如何续接轨迹？</h3><p data-en="A Kalman filter predicts position and velocity in world coordinates. Match high scores first, then use lower scores only to extend unmatched tracks. Low scores cannot start IDs. RViz2 synchronizes ROS 2 outputs by timestamp and frame ID.">世界坐标系下，卡尔曼滤波预测位置与速度。先关联高分框，再用低分框续接未匹配的已有轨迹。低分框不能创建新 ID。ROS 2 发布感知结果，RViz2 按时间戳和坐标系同步显示。</p></div><aside><strong>0.10 ≤ score < 0.45</strong><p data-en="Recovery band · high-confidence threshold 0.45">低分续接区间 · 强匹配阈值 0.45</p></aside></article>
 </div>
 </section></div>
 <section id="results" class="wrap">

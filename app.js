@@ -61,8 +61,8 @@ function language(useEnglish) {
   document.title='LitePT-DetSeg · '+(en?'Multi-frame LiDAR perception':'多帧激光雷达联合感知平台');
   $('#lang').textContent=en?'中文':'EN';
   for(const el of copy) el.textContent=el.dataset[lng];
-  $('#compact').srcset='flow-'+lng+'-mobile.svg';
-  $('#flow').src=$('#openSvg').href='flow-'+lng+'.svg';
+  $('#compact').srcset='flow-'+lng+'-mobile.svg?v=2';
+  $('#flow').src=$('#openSvg').href='flow-'+lng+'.svg?v=2';
   $('#flow').alt=en?'LiDAR frames, LitePT-S, point segmentation, BEV detection, tracking and ROS 2':'多帧输入、LitePT-S、点级分割与 BEV 检测、在线跟踪和 ROS 2 发布';
   changeLayer(layer);
 }
@@ -71,3 +71,12 @@ $('#lang').onclick=()=>{
   try{localStorage.setItem('litept-language',en?'en':'zh')}catch{}
 };
 try{if(localStorage.getItem('litept-language')==='en') language(true)}catch{}
+const topics=[...document.querySelectorAll('.method-tabs button')];
+function showTopic(active){
+  for(const topic of topics){
+    topic.setAttribute('aria-pressed', String(topic===active));
+    document.getElementById(topic.getAttribute('aria-controls')).hidden=topic!==active;
+  }
+}
+for(const topic of topics) topic.onclick=()=>showTopic(topic);
+showTopic(topics[0]);
