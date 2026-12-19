@@ -8,52 +8,69 @@
 <meta name="theme-color" content="#060d14">
 <meta property="og:title" content="LitePT-DetSeg · LiDAR Perception">
 <meta property="og:description" content="Semantic segmentation, 3D detection and online tracking. 10 scenes from Boston and Singapore.">
-<meta property="og:image" content="https://chunecnu.github.io/litept-detseg/poster.jpg">
+<meta property="og:image" content="https://chunecnu.github.io/litept-detseg/poster.jpg?v=50">
 <link rel="icon" href="mark.svg">
-<link rel="preload" as="image" href="joint.webp">
-<link rel="stylesheet" href="style.css?v=2">
-<script src="app.js?v=2" defer></script>
+<link rel="preload" as="image" href="joint.webp?v=50">
+<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="exhibit.css?v=50">
+<script src="metrics.js?v=50" defer></script><script src="scenes.js?v=50" defer></script>
+<script src="app.js?v=50" defer></script><script src="exhibit.js?v=50" defer></script>
 </head>
 <body>
 <header><div class="wrap top">
 <a href="#home" class="logo"><img src="mark.svg" width="32" height="32" alt="">LitePT-DetSeg</a>
-<nav><a href="#demo" data-en="Demo">场景回放</a><a href="#architecture" data-en="Architecture">系统架构</a><a href="#results" data-en="Results">评测结果</a><a href="#stack" data-en="Tech stack">技术栈</a></nav>
-<button id="lang" aria-label="Switch language">EN</button>
+<nav><a href="#demo" data-en="Demo">场景回放</a><a href="#gallery" data-en="Gallery">场景图集</a><a href="#architecture" data-en="Architecture">系统架构</a><a href="#results" data-en="Results">评测结果</a><a href="#stack" data-en="Tech stack">技术栈</a></nav>
+<button id="mobileNav" aria-expanded="false" aria-label="Navigation">☰</button><button id="lang" aria-label="Switch language">EN</button>
 </div></header>
 <main>
 <div id="home">
 <div class="wrap hero">
 <figure id="view">
-<img src="joint.webp" width="1600" height="900" fetchpriority="high" alt="nuScenes 0563" id="scan">
+<img src="joint.webp?v=50" width="1600" height="900" fetchpriority="high" alt="nuScenes 0563" id="scan">
 <figcaption><span>Boston Seaport &nbsp; / &nbsp; 0563</span><div id="modes">
 <button data-mode="raw" data-en="LiDAR" aria-pressed="false">原始点云</button>
 <button data-mode="seg" data-en="Semantics" aria-pressed="false">语义分割</button>
 <button data-mode="joint" data-en="Tracking" aria-pressed="true">联合感知</button></div></figcaption>
 </figure>
 <div class="headline">
-<p class="eyebrow">LiDAR PERCEPTION</p>
+<p class="eyebrow">LiDAR PERCEPTION &nbsp; / &nbsp; EPOCH 50</p>
 <h1>LitePT<span>-DetSeg</span></h1>
 <h2 data-en="Multi-frame LiDAR perception">多帧激光雷达联合感知平台</h2>
 <p class="intro" data-en="One LitePT-S encoder for point-wise segmentation and 3D detection. Online tracking links objects across time in world coordinates.">共享 LitePT-S 编码器，联合预测逐点语义和三维目标框，在世界坐标系下持续跟踪车辆与行人。</p>
 <div class="actions"><a href="#demo" id="watch"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1L13 8 1 15Z" fill="currentColor"/></svg><b data-en="Play film">观看演示</b><small>03:20</small></a>
 <a href="#architecture"><span data-en="Explore the system">查看架构</span> ↓</a></div>
+<a id="glance" href="#results" aria-label="nuScenes validation"><span>mIoU<b>80.47</b></span><span>mAP<b>56.66</b></span><span>NDS<b>60.96</b></span><span>AMOTA<b>47.21</b></span></a>
 </div>
 </div>
 </div>
 <section id="demo" class="wrap">
 <div class="head"><div><p class="kicker">01 &nbsp; / &nbsp; SCENE REPLAY</p><h2 data-en="Ten scenes, two cities">联合感知回放</h2></div>
-<p data-en="400 nuScenes validation keyframes at 2 Hz. Colors show E50 single-frame predictions. Boxes and trails show confirmed V2.1 tracks.">从波士顿到新加坡，按 2 Hz 回放 400 个 nuScenes 验证关键帧。点云按单帧联合模型（E50）的语义预测着色，三维框和轨迹显示 V2.1 已确认的跟踪目标。</p></div>
+<p data-en="400 nuScenes validation keyframes at 2 Hz. The multi-sweep E50 model predicts labels and boxes. Only confirmed tracks are shown, with selected IDs and speeds.">从波士顿到新加坡，按 2 Hz 回放 400 个 nuScenes 验证关键帧。多帧 E50 模型预测逐点语义和三维框，画面显示已确认的轨迹，并标注部分目标的 ID 与速度。</p></div>
 <div class="player">
 <div id="screen">
-<video id="film" playsinline muted preload="none" width="1600" height="900" poster="poster.jpg" controls aria-label="nuScenes LiDAR demo"><source src="film.mp4" type="video/mp4"></video>
+<video id="film" playsinline muted preload="none" width="1600" height="900" poster="poster.jpg?v=50" controls aria-label="nuScenes LiDAR demo"><source src="film.mp4?v=50" type="video/mp4"></video>
 <button id="play" hidden aria-label="Play"><svg width="24" height="27" viewBox="0 0 14 16"><path d="M2 1L14 8 2 15Z" fill="currentColor"/></svg></button>
 </div>
 <div class="chapters"><div class="captop"><b data-en="Scenes">场景目录</b><span>10 × 20 s</span></div><div id="list"></div></div>
 </div>
-<div class="legend"><div><i></i><span data-en="Vehicle">车辆</span><i></i><span data-en="Pedestrian">行人</span><i></i><span data-en="Road">路面</span><i></i><span data-en="Track history">历史轨迹</span></div><a href="film.mp4" download="LitePT-DetSeg.mp4"><span data-en="Download MP4">下载视频</span> ↓</a></div>
+<div class="legend"><div><i></i><span data-en="Vehicle">车辆</span><i></i><span data-en="Pedestrian">行人</span><i></i><span data-en="Road">路面</span><i></i><span data-en="Track history">历史轨迹</span></div><a href="film.mp4?v=50" download="LitePT-DetSeg.mp4"><span data-en="Download MP4">下载视频</span> ↓</a></div>
 </section>
+<section id="gallery" class="wrap">
+<div class="head"><div><p class="kicker">02 &nbsp; / &nbsp; FRAME EXPLORER</p><h2 data-en="Scene gallery">场景图集</h2></div>
+<p data-en="Open a frame to inspect its predictions or drag the divider to compare single-frame and multi-sweep tracking from the same viewpoint.">打开任意场景，切换查看点云、分割、检测和跟踪。拖动分隔线，在相同时间和视角下比较单帧与多帧模型。</p></div>
+<div id="plates"></div>
+<button id="more" aria-expanded="false" aria-controls="plates"></button>
+</section>
+<dialog id="inspector" aria-labelledby="frameName">
+<div class="frameHead"><b id="frameName"></b><button id="closeFrame" aria-label="Close">×</button></div>
+<div class="choices" id="frameModes">
+<button data-layer="raw" data-en="LiDAR">点云</button><button data-layer="seg" data-en="Labels">分割</button><button data-layer="det" data-en="Boxes">检测</button><button data-layer="joint" data-en="Tracks">跟踪</button><button data-layer="compare" data-en="Compare">同帧对比</button></div>
+<div id="split"><img id="nowImg" alt="Multi-sweep E50" width="1600" height="900"><div id="overlay"><img id="thenImg" alt="Single-frame E50" width="1600" height="900"><span data-en="Single">单帧</span><span data-en="Multi">多帧</span><i>↔</i><input type="range" id="swipe" min="0" max="100" value="50" aria-label="Comparison position"></div></div>
+<div id="frameData"></div>
+<div class="frameEnd"><button id="prev" aria-label="Previous">←</button><span id="frameInfo"></span><button id="next" aria-label="Next">→</button></div>
+</dialog>
 <div class="tint"><section id="architecture" class="wrap">
-<div class="head"><div><p class="kicker">02 &nbsp; / &nbsp; SYSTEM DESIGN</p><h2 data-en="Inside the pipeline">多帧感知架构</h2></div>
+<div class="head"><div><p class="kicker">03 &nbsp; / &nbsp; SYSTEM DESIGN</p><h2 data-en="Inside the pipeline">多帧感知架构</h2></div>
 <p data-en="One LitePT-S encoder serves two branches. Point features enrich the bird’s-eye view (BEV), and the feature pyramid returns context to each point. The diagram uses the 10-scan nuScenes configuration. Waymo uses up to three scans.">LitePT-S 只编码一次。点特征为鸟瞰图（BEV）补充几何细节，特征金字塔再把场景信息传回各点。图中参数对应 nuScenes 10 帧配置，Waymo 最多使用 3 帧。</p></div>
 <figure class="diagram">
 <div class="plate"><b>LitePT-DetSeg &nbsp; / &nbsp; V2.1</b><span>nuScenes</span></div>
@@ -73,19 +90,38 @@
 </div>
 </section></div>
 <section id="results" class="wrap">
-<div class="head"><div><p class="kicker">03 &nbsp; / &nbsp; VALIDATION</p><h2 data-en="Measured performance">评测结果</h2></div><p data-en="The accuracy figures below use the single-frame E50 checkpoint on all 6,019 nuScenes validation keyframes without test-time augmentation. Multi-frame accuracy is not reported here.">分割与检测使用单帧 E50 权重，在 nuScenes 全量验证集 6,019 帧上评测，未使用测试时增强。此处未列入多帧模型精度。</p></div>
-<div class="metrics">
-<div><span data-en="Segmentation · mIoU">语义分割 · mIoU</span><strong>79.65<small>%</small></strong></div>
-<div><span data-en="3D detection · mAP">三维检测 · mAP</span><strong>51.28<small>%</small></strong></div>
-<div><span data-en="nuScenes score · NDS">检测综合评分 · NDS</span><strong>48.34<small>%</small></strong></div>
+<div class="head"><div><p class="kicker">04 &nbsp; / &nbsp; nuScenes VAL</p><h2 data-en="Validation results">全量验证结果</h2></div>
+<p data-en="All four scores come from one multi-sweep checkpoint, epoch 50, on 6,019 validation frames. Changes compare the full system with the single-frame E50 baseline, using V2.1 online tracking for both.">下列四项成绩均来自多帧模型第 50 轮，在 nuScenes 验证集 6,019 帧上评测。增幅为相对单帧 E50 的系统整体变化，两版均使用 V2.1 在线跟踪。</p></div>
+<div class="metrics" id="scores"></div>
+<div class="trend">
+<div class="chartTitle"><h3 data-en="Validation history">训练与验证趋势</h3><a href="validation.csv" download data-en="Validation CSV ↓">验证数据 CSV ↓</a></div>
+<div class="choices" id="series"></div>
+<div id="curve"></div>
+<div class="trendNote"><span id="summary"></span><span data-en="Horizontal axis · epoch">横轴 · 训练轮次</span></div>
 </div>
-<div class="study">
-<div><h3 data-en="Recovering weak detections">低分框续接对跟踪的影响</h3><p data-en="On the same E50 detections, two-stage matching raises AMOTA by 3.43 percentage points. It cuts ID switches by 204 and adds 454 false positives. Scores cover all online hypotheses across seven classes.">固定 E50 检测结果，比较 7 类目标的在线跟踪输出。低分框续接使 AMOTA 提升 3.43 个百分点，ID 切换减少 204 次，同时误检增加 454 次。</p></div>
-<table>
-<thead><tr><th data-en="V2.1 association">V2.1 关联策略</th><th>AMOTA ↑</th><th>IDS ↓</th><th>FP ↓</th><th>FN ↓</th></tr></thead>
-<tbody><tr><td data-en="High only">仅高分框</td><td>31.00%</td><td>2,808</td><td>5,195</td><td>41,926</td></tr>
-<tr><td data-en="Two-stage">两阶段关联</td><td>34.43%</td><td>2,604</td><td>5,649</td><td>39,305</td></tr></tbody>
-</table>
+<div class="breakdown">
+<div class="chartTitle"><h3 data-en="Class performance">逐类精度对比</h3>
+<div class="choices" id="classModes"><button data-type="ap" data-en="3D AP">检测 AP</button><button data-type="iou" data-en="IoU">分割 IoU</button><button data-type="amota" data-en="AMOTA">跟踪 AMOTA</button></div></div>
+<div class="swatches"><span data-en="Single-frame E50">单帧 E50</span><span data-en="Multi-sweep E50">多帧 E50</span><small data-en="Change in percentage points">差值单位为百分点</small></div>
+<div id="byClass"></div>
+</div>
+<div class="plots">
+<div><h3 data-en="Detection precision vs. recall">检测精确率与召回率</h3><div class="selects"><select id="category" aria-label="Class"></select><select id="distance" aria-label="Center distance"><option>0.5 m</option><option>1.0 m</option><option selected>2.0 m</option><option>4.0 m</option></select></div>
+<div id="pr"></div><p data-en="Change the class and center-distance threshold. Recall on the horizontal axis, precision on the vertical axis.">按类别和中心距离匹配阈值查看。横轴为召回率，纵轴为精确率。</p></div>
+<div><h3 data-en="Segmentation by range">分距离语义分割</h3><div id="rangePlot"></div><p data-en="Horizontal distance to LiDAR. mIoU averages the classes present in each range.">按点到雷达的水平距离分组，分别对各区间有效类别计算 mIoU。</p></div>
+</div>
+<div class="matrixBlock">
+<div><p class="kicker">LIDARSEG &nbsp; / &nbsp; 16 × 16</p>
+<h3 data-en="Which classes get confused?">哪些类别容易混淆？</h3>
+<p data-en="Each row is a ground-truth class, each column a predicted class in the same order. Cell color shows the fraction of each row. Tap a cell to inspect point counts, or pick a class to explore its errors.">行表示真实类别，列表示预测类别，顺序相同。颜色深浅表示该行中的占比。点选格子查看点数，或选择类别查看常见误分。</p>
+<div class="selects"><select id="truth" aria-label="Ground truth"></select></div><div id="focusCell" aria-live="polite"></div>
+<div id="confused"></div>
+</div>
+<div><div id="matrix"></div><div class="scale">0% <i></i> 100%</div></div>
+</div>
+<div class="plots">
+<div><h3 data-en="Detection errors ↓">检测误差 ↓</h3><div id="errorPlot"></div><p data-en="Each row uses the single-frame error as its own reference. Velocity error fell by 63.4%.">每行以该项单帧误差为基准。速度误差从 1.310 m/s 降至 0.479 m/s，减少 63.4%。</p></div>
+<div><h3 data-en="Online tracking errors ↓">在线跟踪误差 ↓</h3><div id="trackPlot"></div><p data-en="Across seven classes, missed detections fell by 8,409, false positives rose by 1,897 and ID switches rose by 37. Evaluation includes tentative tracks.">七类在线跟踪评测计入候选轨迹。漏检减少 8,409 次，误检增加 1,897 次，ID 切换增加 37 次。</p></div>
 </div>
 <div class="study">
 <div><h3 data-en="Inference on RTX 4090">RTX 4090 推理加速</h3><p data-en="A paired test on 40 nuScenes frames with development weights. TensorRT FP16 runs the dense BEV pyramid and detection heads, reducing median model forward time by 10.4%.">使用开发阶段权重，在相同的 40 帧 nuScenes 数据上配对测试。将 BEV 特征金字塔与检测头导出为 TensorRT FP16 引擎，模型前向延迟中位数降低 10.4%。</p></div>
@@ -93,7 +129,7 @@
 </div>
 </section>
 <div class="bottom"><section id="stack" class="wrap">
-<div><p class="kicker">04 &nbsp; / &nbsp; ENGINEERING</p><h2 data-en="Technology stack">工程技术栈</h2>
+<div><p class="kicker">05 &nbsp; / &nbsp; ENGINEERING</p><h2 data-en="Technology stack">工程技术栈</h2>
 <p data-en="An RViz2 plugin matches timestamps and frame IDs to show semantic points, boxes and trajectories together. In a short 10 Hz nuScenes replay with development weights, all 60 target frames were published. Input-to-publish P95 was 65 ms, excluding disk reads and rendering.">RViz2 插件按时间戳与坐标系匹配语义点云、目标框和轨迹。使用小批量拟合权重进行 nuScenes 10 Hz 短时回放时，60 个目标帧全部完成推理和发布，输入到发布的 P95 延迟为 65 ms，不含读盘和绘制。</p></div>
 <dl>
 <div><dt data-en="Data">数据处理</dt><dd>nuScenes · Waymo Open Dataset</dd></div>

@@ -48,7 +48,7 @@ let layer='joint',en=false;
 function changeLayer(name){
   layer=name;
   for(const b of layers) b.setAttribute('aria-pressed',String(b.dataset.mode===name));
-  $('#scan').src=name+'.webp';
+  $('#scan').src=name+'.webp?v=50';
   $('#scan').alt='nuScenes 0563 · '+layers.find(b=>b.dataset.mode===name).textContent;
 }
 for(const b of layers) b.onclick=()=>changeLayer(b.dataset.mode);
@@ -65,6 +65,7 @@ function language(useEnglish) {
   $('#flow').src=$('#openSvg').href='flow-'+lng+'.svg?v=2';
   $('#flow').alt=en?'LiDAR frames, LitePT-S, point segmentation, BEV detection, tracking and ROS 2':'多帧输入、LitePT-S、点级分割与 BEV 检测、在线跟踪和 ROS 2 发布';
   changeLayer(layer);
+  window.dispatchEvent(new Event('langchange'));
 }
 $('#lang').onclick=()=>{
   language(!en);
