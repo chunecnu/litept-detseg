@@ -11,10 +11,10 @@
 <meta property="og:image" content="https://chunecnu.github.io/litept-detseg/poster.jpg?v=50">
 <link rel="icon" href="mark.svg">
 <link rel="preload" as="image" href="joint.webp?v=50">
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=53">
 <link rel="stylesheet" href="exhibit.css?v=50">
 <script src="metrics.js?v=50" defer></script><script src="scenes.js?v=50" defer></script>
-<script src="app.js?v=50" defer></script><script src="exhibit.js?v=50" defer></script>
+<script src="app.js?v=53" defer></script><script src="exhibit.js?v=50" defer></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -70,24 +70,54 @@
 <div class="frameEnd"><button id="prev" aria-label="Previous">←</button><span id="frameInfo"></span><button id="next" aria-label="Next">→</button></div>
 </dialog>
 <div class="tint"><section id="architecture" class="wrap">
-<div class="head"><div><p class="kicker">03 &nbsp; / &nbsp; SYSTEM DESIGN</p><h2 data-en="Inside the pipeline">多帧感知架构</h2></div>
-<p data-en="One LitePT-S encoder serves two branches. Point features enrich the bird’s-eye view (BEV), and the feature pyramid returns context to each point. The diagram uses the 10-scan nuScenes configuration. Waymo uses up to three scans.">LitePT-S 只编码一次。点特征为鸟瞰图（BEV）补充几何细节，特征金字塔再把场景信息传回各点。图中参数对应 nuScenes 10 帧配置，Waymo 最多使用 3 帧。</p></div>
+<div class="head"><div><p class="kicker">03 &nbsp; / &nbsp; SYSTEM DESIGN</p><h2 data-en="Multi-sweep architecture">多帧感知架构</h2></div>
+<p data-en="A single LitePT-S pass encodes up to ten LiDAR sweeps for both tasks. Points add detail to the bird’s-eye view (BEV), and the feature pyramid returns spatial context to each point.">LitePT-S 将最多 10 帧点云一次编码，供分割和检测共享。点分支把局部几何细节写入鸟瞰图（BEV），特征金字塔再把周围的空间信息传回每个点。</p></div>
 <figure class="diagram">
-<div class="plate"><b>LitePT-DetSeg &nbsp; / &nbsp; V2.1</b><span>nuScenes</span></div>
-<picture><source id="compact" media="(max-width:760px)" srcset="flow-zh-mobile.svg?v=2"><img id="flow" src="flow-zh.svg?v=2" width="1200" height="760" alt="多帧输入、共享编码、点与 BEV 双向融合、在线跟踪和同步发布"></picture>
-<figcaption><div class="key"><span data-en="Points">点分支</span><span data-en="BEV">BEV 分支</span><span data-en="Tracking">在线跟踪</span></div><a id="openSvg" href="flow-zh.svg?v=2" target="_blank" rel="noopener"><span data-en="Open SVG">查看矢量原图</span> ↗</a></figcaption>
+<div class="plate"><b>LitePT-DetSeg &nbsp; / &nbsp; V2.1</b><span>nuScenes &nbsp; · &nbsp; PyTorch / Pointcept</span>
+<div class="diagram-actions"><button id="expandFlow" type="button" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span data-en="Enlarge">放大查看</span></button><a id="openSvg" href="flow-zh.svg?v=3" target="_blank" rel="noopener"><span data-en="Open SVG">矢量原图</span> ↗</a></div></div>
+<picture><source id="compact" media="(max-width:760px)" srcset="flow-zh-mobile.svg?v=2"><img id="flow" src="flow-zh.svg?v=3" width="1200" height="676" alt="历史点云对齐到当前帧，经过共享编码、点与 BEV 双向融合和联合预测，再将在线轨迹与语义点云同步显示"></picture>
+<figcaption><div class="key"><span data-en="Point features">点特征</span><span data-en="BEV features">BEV 特征</span><span data-en="Tracking">在线跟踪</span><span class="trtKey">ONNX → TensorRT FP16</span></div><a href="#walkthrough"><span data-en="Read the case study">场景解析</span> ↓</a></figcaption>
 </figure>
-<div class="method-tabs">
-<button type="button" aria-pressed="true" aria-controls="method0"><small>01</small><span data-en="Scan alignment">时序输入</span></button>
-<button type="button" aria-pressed="false" aria-controls="method1"><small>02</small><span data-en="Feature exchange">特征交互</span></button>
-<button type="button" aria-pressed="false" aria-controls="method2"><small>03</small><span data-en="Joint prediction">联合预测</span></button>
-<button type="button" aria-pressed="false" aria-controls="method3"><small>04</small><span data-en="Tracking &amp; ROS">跟踪部署</span></button>
-</div><div class="methods">
-<article id="method0"><div><h3 data-en="How are past scans aligned?">历史扫描如何对齐到当前帧？</h3><p data-en="Past points move through world coordinates into the current LiDAR frame. Each point keeps its intensity and age. With nine full history scans, the latest two share 32,000 samples and the other seven share the remainder.">将历史点先变换到世界坐标系，再投到当前雷达坐标系。每个点保留反射强度和时间差。历史点充足时，最近两帧共分配 32,000 个点，其余七帧共享剩余预算。</p></div><aside><strong>T = T(now)⁻¹ · T(past)</strong><p data-en="550 ms age limit · stop at a 160 ms gap">最多 550 ms 历史 · 相邻间隔达到 160 ms 时截断</p></aside></article>
-<article id="method1"><div><h3 data-en="How do points and BEV exchange features?">点特征和 BEV 如何互补？</h3><p data-en="C2, C3 and C4 each project to 32 channels before XY pooling. Current points add a residual to BEV. At each point, a gate weights the bilinearly sampled pyramid features. Points outside the detection area retain their original features.">将 C2、C3、C4 分别投影至 32 通道，按 XY 网格聚合。当前点特征压缩后写入 BEV。随后在各点位置双线性采样 FPN 特征，由门控决定回写强度，检测范围外保留原点特征。</p></div><aside><strong>256 × 256 × 64</strong><p data-en="BEV grid · 0.4 m per cell · ±51.2 m per axis">BEV 网格 · 0.4 m / 格 · 两轴范围 ±51.2 m</p></aside></article>
-<article id="method2"><div><h3 data-en="What does one encoder pass predict?">一次编码产生哪些预测？</h3><p data-en="The segmentation head maps 16-class predictions back to original points by inverse indexing. Six heads cover ten object classes. Each predicts a center heatmap, geometry, velocity and localization quality. Rotated NMS runs per class.">分割头预测当前帧体素的 16 类语义，再按逆索引还原到原始点。检测头将 10 类目标分为 6 组，分别预测中心热图、几何参数、平面速度和定位质量。解码后按类别进行旋转框非极大值抑制。</p></div><aside><strong>8 + 2 + 1</strong><p data-en="Regression per group · geometry / velocity / quality">每组回归通道 · 几何 / 速度 / 定位质量</p></aside></article>
-<article id="method3"><div><h3 data-en="When can a weak detection extend a track?">低分检测框如何续接轨迹？</h3><p data-en="A Kalman filter predicts position and velocity in world coordinates. Match high scores first, then use lower scores only to extend unmatched tracks. Low scores cannot start IDs. RViz2 synchronizes ROS 2 outputs by timestamp and frame ID.">世界坐标系下，卡尔曼滤波预测位置与速度。先关联高分框，再用低分框续接未匹配的已有轨迹。低分框不能创建新 ID。ROS 2 发布感知结果，RViz2 按时间戳和坐标系同步显示。</p></div><aside><strong>0.10 ≤ score < 0.45</strong><p data-en="Recovery band · high-confidence threshold 0.45">低分续接区间 · 强匹配阈值 0.45</p></aside></article>
+<dialog id="planView" aria-labelledby="planTitle">
+<div class="zoomTools"><strong id="planTitle">LitePT-DetSeg &nbsp; / &nbsp; V2.1</strong>
+<button id="zoomOut" aria-label="Zoom out">−</button><button id="fitPlan" data-en="Fit">适应窗口</button><button id="zoomIn" aria-label="Zoom in">＋</button>
+<button id="exitPlan" aria-label="Close">×</button></div>
+<div id="planPaper" tabindex="0"><img id="zoomPlan" draggable="false" alt="LitePT-DetSeg / nuScenes"></div>
+</dialog>
+<article id="walkthrough" aria-labelledby="storyTitle">
+<div class="storyHeader">
+<p class="kicker">nuScenes &nbsp; / &nbsp; SINGAPORE · 0276</p>
+<h3 id="storyTitle" data-en="Following one car through an intersection">从一帧点云到一条车辆轨迹</h3>
 </div>
+<div class="storyGrid">
+<div class="storyCopy">
+<p class="lead" data-en="Look just to the right of the white arrow in frame 13. Among 34,688 LiDAR points, a small cluster traces the side of a car. Switch between the four views to see how those points become track #1.">新加坡路口的第 13 帧有 34,688 个点。白色箭头右侧，几排紧密的点勾勒出一辆汽车的侧面。切换四个视图，可以看到系统如何从这些点中识别出汽车、估计车身尺寸，再跟踪它的运动。</p>
+<h4 data-en="Aligning the road while preserving motion">多帧点云如何对齐</h4>
+<p data-en="The car carrying the sensor is moving too. Ego poses bring nine earlier scans into the current LiDAR frame. Stationary curbs line up, while the moving car leaves a short trail. Each point carries its age so the encoder can distinguish earlier returns from the latest ones.">系统用自车位姿将前 9 次扫描变换到当前雷达坐标系。静止的路沿随之对齐，行驶中的汽车仍会在不同位置留下回波。每个点都附带采集时间差 Δt，网络据此区分新旧观测。</p>
+<p data-en="Of the 64,000 historical points sampled here, half come from the two most recent scans. When points share a 5 cm voxel, a current point takes priority. This keeps the latest surface geometry while filling gaps with earlier observations.">这一帧按时间分层选取了 64,000 个历史点，其中一半来自最近两次扫描。新旧点落在同一个 5 cm 体素时，优先保留当前点。这样既能补充稀疏区域，又能保留车辆此刻的轮廓。</p>
+<h4 data-en="Learning the outline and the footprint together">点特征与鸟瞰图如何互补</h4>
+<p data-en="Both tasks share five encoder stages. The decoder upsamples point features to recover edges. The detection branch projects C2, C3 and C4 onto a shared 256 × 256 grid of 0.4 m cells.">LitePT-S 的五级特征由分割和检测共享。点分支逐级上采样，恢复车身边缘的细节。检测分支把 C2、C3、C4 三层特征投影到同一张 256 × 256 的鸟瞰图，每格覆盖 0.4 m × 0.4 m。</p>
+<p data-en="The two vertical arrows show the exchange. Current point features are averaged within each cell and added to the map. After the feature pyramid combines scales, each point samples four nearby cells using bilinear interpolation. A learned gate controls how much of that context updates the point.">图中两条竖向箭头对应两次特征交换。先把当前帧的点特征按网格求均值，投影后加到鸟瞰图上。特征金字塔（FPN）融合不同尺度的信息后，每个点再从相邻四个网格做双线性采样，由门控权重决定引入多少周边信息。</p>
+<h4 data-en="From car points to track #1">从黄色车身到轨迹 #1</h4>
+<p data-en="Yellow points trace the car in the semantic view. In the detection view, the cyan box shows position and heading. The model estimates a length of 4.32 m and a width of 1.82 m. The 0.76 above the box is its detection score.">分割视图用黄色标出属于汽车的点。切到检测视图，青色框标出了车辆的位置和朝向。模型估计这辆车长 4.32 m、宽 1.82 m，框上方的 0.76 是检测置信度。</p>
+<p data-en="A Kalman filter predicts motion in world coordinates. Hungarian matching prioritizes high-score boxes, then uses weaker detections to extend active confirmed tracks during brief occlusions. The tracking view shows the same car as track #1 with an estimated speed of 5.4 m/s.">跟踪器在世界坐标系下用卡尔曼滤波预测位置，再用匈牙利算法优先匹配高分框。短时遮挡导致分数下降时，低分框仍可续接已确认的活跃轨迹。切到跟踪视图，这辆车延续了编号 #1，估计车速为 5.4 m/s。</p>
+<h4 data-en="From inference to playback">从推理到同步回放</h4>
+<p data-en="The dashed outline marks the BEV pyramid and detection heads exported via ONNX for TensorRT FP16 inference. ROS 2 publishes the results. The RViz2 plugin matches timestamps and coordinate frames before displaying semantic points, boxes and trajectories together.">图中蓝色虚线圈出了 BEV 特征金字塔和检测头。这两部分通过 ONNX 导出，使用 TensorRT FP16 加速。ROS 2 发布结果后，RViz2 插件按时间戳和坐标系配对语义点云与目标标记，让点、框和轨迹在同一帧中显示。</p>
+</div>
+<aside class="storySide">
+<figure class="sceneNote">
+<div class="sceneToggles" role="group" aria-label="Scene 0276">
+<button data-view="raw" data-en="LiDAR">点云</button><button data-view="seg" data-en="Labels">分割</button><button data-view="det" data-en="Boxes">检测</button><button data-view="joint" data-en="Tracks" aria-pressed="true">跟踪</button>
+</div>
+<div class="detailCrop">
+<img id="carView" src="scenes/0276-joint.webp" loading="lazy" width="1600" height="900" alt="nuScenes 0276 · #1">
+</div>
+<figcaption><span>0276 &nbsp; / &nbsp; 13</span><strong id="sceneLabel" aria-live="polite">#1 &nbsp; · &nbsp; 5.4 m/s</strong></figcaption>
+</figure>
+<div class="caseActions"><button id="wideScene" aria-pressed="false"><span data-en="Full frame">查看全景</span> ⤢</button><a id="seeMotion" href="#demo">▷ <span data-en="Replay this scene">回放这个路口</span> &nbsp; 00:40</a></div>
+</aside>
+</div>
+</article>
 </section></div>
 <section id="results" class="wrap">
 <div class="head"><div><p class="kicker">04 &nbsp; / &nbsp; nuScenes VAL</p><h2 data-en="Validation results">全量验证结果</h2></div>
