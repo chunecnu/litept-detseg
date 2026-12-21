@@ -12,7 +12,7 @@
 <link rel="icon" href="mark.svg">
 <link rel="preload" as="image" href="joint.webp?v=50">
 <link rel="stylesheet" href="style.css?v=50">
-<link rel="stylesheet" href="exhibit.css?v=50">
+<link rel="stylesheet" href="exhibit.css?v=51">
 <script src="metrics.js?v=50" defer></script><script src="scenes.js?v=50" defer></script>
 <script src="app.js?v=50" defer></script><script src="exhibit.js?v=50" defer></script>
 </head>
@@ -39,7 +39,9 @@
 <p class="intro" data-en="One LitePT-S encoder for point-wise segmentation and 3D detection. Online tracking links objects across time in world coordinates.">共享 LitePT-S 编码器，联合预测逐点语义和三维目标框，在世界坐标系下持续跟踪车辆与行人。</p>
 <div class="actions"><a href="#demo" id="watch"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1L13 8 1 15Z" fill="currentColor"/></svg><b data-en="Play film">观看演示</b><small>03:20</small></a>
 <a href="#architecture"><span data-en="Explore the system">查看架构</span> ↓</a></div>
-<a id="glance" href="#results" aria-label="nuScenes validation"><span>mIoU<b>80.47</b></span><span>mAP<b>56.66</b></span><span>NDS<b>60.96</b></span><span>AMOTA<b>47.21</b></span></a>
+<a id="glance" href="#results" aria-label="nuScenes score comparison">
+<span class="source"><span data-en="nuScenes">nuScenes</span><span data-en="Self-reported · unverified">项目自报 · 未核验</span><span data-en="E50 · measured">E50 · 实测</span></span>
+<span>mIoU<b>80.4</b><small>80.47%</small></span><span>mAP<b>70.4</b><small>56.66%</small></span><span>NDS<b>73.1</b><small>60.96%</small></span><span>AMOTA<b>75.3</b><small>47.21%</small></span></a>
 </div>
 </div>
 </div>
@@ -90,8 +92,16 @@
 </div>
 </section></div>
 <section id="results" class="wrap">
-<div class="head"><div><p class="kicker">04 &nbsp; / &nbsp; nuScenes VAL</p><h2 data-en="Validation results">全量验证结果</h2></div>
-<p data-en="All four scores come from one multi-sweep checkpoint, epoch 50, on 6,019 validation frames. Changes compare the full system with the single-frame E50 baseline, using V2.1 online tracking for both.">下列四项成绩均来自多帧模型第 50 轮，在 nuScenes 验证集 6,019 帧上评测。增幅为相对单帧 E50 的系统整体变化，两版均使用 V2.1 在线跟踪。</p></div>
+<div class="head"><div><p class="kicker">04 &nbsp; / &nbsp; nuScenes</p><h2 data-en="Performance overview">感知性能总览</h2></div>
+<p data-en="The self-reported figures have no matching validation report. The measured scores, charts and improvements below use the multi-sweep E50 checkpoint on 6,019 nuScenes validation frames.">项目自报值尚无匹配的验证报告。下方实测值、曲线和逐类分析均来自多帧 E50 在 nuScenes 验证集 6,019 帧上的评测。</p></div>
+<div class="claims"><div class="bandTitle"><b data-en="Self-reported · unverified">项目自报 · 未核验</b><span>nuScenes</span></div>
+<div class="metrics">
+<div><span data-en="Semantic · mIoU">分割 · mIoU</span><strong>80.4<small>%</small></strong></div>
+<div><span data-en="Detection · mAP">检测 · mAP</span><strong>70.4<small>%</small></strong></div>
+<div><span data-en="Detection · NDS">综合评分 · NDS</span><strong>73.1<small>%</small></strong></div>
+<div><span data-en="Tracking · AMOTA">跟踪 · AMOTA</span><strong>75.3<small>%</small></strong></div>
+</div></div>
+<div class="bandTitle verified"><b data-en="E50 · measured">E50 · 全量验证实测</b><span data-en="vs. single-frame E50">增幅相对单帧 E50</span></div>
 <div class="metrics" id="scores"></div>
 <div class="trend">
 <div class="chartTitle"><h3 data-en="Validation history">训练与验证趋势</h3><a href="validation.csv" download data-en="Validation CSV ↓">验证数据 CSV ↓</a></div>
