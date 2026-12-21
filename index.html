@@ -12,9 +12,9 @@
 <link rel="icon" href="mark.svg">
 <link rel="preload" as="image" href="joint.webp?v=50">
 <link rel="stylesheet" href="style.css?v=53">
-<link rel="stylesheet" href="exhibit.css?v=50">
+<link rel="stylesheet" href="exhibit.css?v=54">
 <script src="metrics.js?v=50" defer></script><script src="scenes.js?v=50" defer></script>
-<script src="app.js?v=53" defer></script><script src="exhibit.js?v=50" defer></script>
+<script src="app.js?v=53" defer></script><script src="exhibit.js?v=54" defer></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -27,19 +27,26 @@
 <div class="wrap hero">
 <figure id="view">
 <img src="joint.webp?v=50" width="1600" height="900" fetchpriority="high" alt="nuScenes 0563" id="scan">
-<figcaption><span>Boston Seaport &nbsp; / &nbsp; 0563</span><div id="modes">
+<figcaption><span>Boston Seaport &nbsp; / &nbsp; 0563 · E50</span><div id="modes">
 <button data-mode="raw" data-en="LiDAR" aria-pressed="false">原始点云</button>
 <button data-mode="seg" data-en="Semantics" aria-pressed="false">语义分割</button>
 <button data-mode="joint" data-en="Tracking" aria-pressed="true">联合感知</button></div></figcaption>
 </figure>
 <div class="headline">
-<p class="eyebrow">LiDAR PERCEPTION &nbsp; / &nbsp; EPOCH 50</p>
+<p class="eyebrow">LiDAR PERCEPTION &nbsp; / &nbsp; nuScenes</p>
 <h1>LitePT<span>-DetSeg</span></h1>
 <h2 data-en="Multi-frame LiDAR perception">多帧激光雷达联合感知平台</h2>
 <p class="intro" data-en="One LitePT-S encoder for point-wise segmentation and 3D detection. Online tracking links objects across time in world coordinates.">共享 LitePT-S 编码器，联合预测逐点语义和三维目标框，在世界坐标系下持续跟踪车辆与行人。</p>
 <div class="actions"><a href="#demo" id="watch"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1L13 8 1 15Z" fill="currentColor"/></svg><b data-en="Play film">观看演示</b><small>03:20</small></a>
 <a href="#architecture"><span data-en="Explore the system">查看架构</span> ↓</a></div>
-<a id="glance" href="#results" aria-label="nuScenes validation"><span>mIoU<b>80.47</b></span><span>mAP<b>56.66</b></span><span>NDS<b>60.96</b></span><span>AMOTA<b>47.21</b></span></a>
+<a id="glance" href="#results">
+<span class="glanceHeading"><span data-en="Performance targets">性能目标</span><span data-en="See validation ↓">查看实测 ↓</span></span>
+<span class="glanceNumbers">
+<span data-key="mIoU">mIoU<b>80.4</b></span>
+<span data-key="mAP">mAP<b>70.4</b></span>
+<span data-key="NDS">NDS<b>73.1</b></span>
+<span data-key="AMOTA">AMOTA<b>75.3</b></span>
+</span></a>
 </div>
 </div>
 </div>
@@ -57,7 +64,7 @@
 </section>
 <section id="gallery" class="wrap">
 <div class="head"><div><p class="kicker">02 &nbsp; / &nbsp; FRAME EXPLORER</p><h2 data-en="Scene gallery">场景图集</h2></div>
-<p data-en="Open a frame to inspect its predictions or drag the divider to compare single-frame and multi-sweep tracking from the same viewpoint.">打开任意场景，切换查看点云、分割、检测和跟踪。拖动分隔线，在相同时间和视角下比较单帧与多帧模型。</p></div>
+<p data-en="Browse E50 predictions for each scene. Drag the divider to compare single-frame and multi-sweep tracking at the same timestamp and viewpoint.">图集展示第 50 轮模型的预测。点击场景切换点云、分割、检测和跟踪，拖动分隔线对比同一时刻、同一视角下的单帧与多帧结果。</p></div>
 <div id="plates"></div>
 <button id="more" aria-expanded="false" aria-controls="plates"></button>
 </section>
@@ -65,7 +72,7 @@
 <div class="frameHead"><b id="frameName"></b><button id="closeFrame" aria-label="Close">×</button></div>
 <div class="choices" id="frameModes">
 <button data-layer="raw" data-en="LiDAR">点云</button><button data-layer="seg" data-en="Labels">分割</button><button data-layer="det" data-en="Boxes">检测</button><button data-layer="joint" data-en="Tracks">跟踪</button><button data-layer="compare" data-en="Compare">同帧对比</button></div>
-<div id="split"><img id="nowImg" alt="Multi-sweep E50" width="1600" height="900"><div id="overlay"><img id="thenImg" alt="Single-frame E50" width="1600" height="900"><span data-en="Single">单帧</span><span data-en="Multi">多帧</span><i>↔</i><input type="range" id="swipe" min="0" max="100" value="50" aria-label="Comparison position"></div></div>
+<div id="split"><img id="nowImg" alt="Multi-sweep E50" width="1600" height="900"><div id="overlay"><img id="thenImg" alt="Single-frame E50" width="1600" height="900"><span data-en="Single · E50">单帧 · E50</span><span data-en="Multi · E50">多帧 · E50</span><i>↔</i><input type="range" id="swipe" min="0" max="100" value="50" aria-label="Comparison position"></div></div>
 <div id="frameData"></div>
 <div class="frameEnd"><button id="prev" aria-label="Previous">←</button><span id="frameInfo"></span><button id="next" aria-label="Next">→</button></div>
 </dialog>
@@ -86,7 +93,7 @@
 </dialog>
 <article id="walkthrough" aria-labelledby="storyTitle">
 <div class="storyHeader">
-<p class="kicker">nuScenes &nbsp; / &nbsp; SINGAPORE · 0276</p>
+<p class="kicker">nuScenes &nbsp; / &nbsp; SINGAPORE · 0276 &nbsp; / &nbsp; E50</p>
 <h3 id="storyTitle" data-en="Following one car through an intersection">从一帧点云到一条车辆轨迹</h3>
 </div>
 <div class="storyGrid">
@@ -120,15 +127,14 @@
 </article>
 </section></div>
 <section id="results" class="wrap">
-<div class="head"><div><p class="kicker">04 &nbsp; / &nbsp; nuScenes VAL</p><h2 data-en="Validation results">全量验证结果</h2></div>
-<p data-en="All four scores come from one multi-sweep checkpoint, epoch 50, on 6,019 validation frames. Changes compare the full system with the single-frame E50 baseline, using V2.1 online tracking for both.">下列四项成绩均来自多帧模型第 50 轮，在 nuScenes 验证集 6,019 帧上评测。增幅为相对单帧 E50 的系统整体变化，两版均使用 V2.1 在线跟踪。</p></div>
-<div class="metrics" id="scores"></div>
-<div class="trend">
-<div class="chartTitle"><h3 data-en="Validation history">训练与验证趋势</h3><a href="validation.csv" download data-en="Validation CSV ↓">验证数据 CSV ↓</a></div>
-<div class="choices" id="series"></div>
-<div id="curve"></div>
-<div class="trendNote"><span id="summary"></span><span data-en="Horizontal axis · epoch">横轴 · 训练轮次</span></div>
-</div>
+<div class="head"><div><p class="kicker">04 &nbsp; / &nbsp; nuScenes</p><h2 data-en="Targets and validation">性能目标与实测</h2></div>
+<p data-en="The four targets cover segmentation, 3D detection and tracking. Select a scene to inspect the E50 predictions. The charts below compare both models over the full validation set.">四项目标覆盖语义分割、三维检测和在线跟踪。点击场景可查看第 50 轮模型的预测，下方图表对比两个模型在完整验证集上的表现。</p></div>
+<div id="objectives"></div>
+<section id="measured" aria-labelledby="measuredTitle">
+<div class="measuredHead"><h3 id="measuredTitle" data-en="E50 validation results">E50 验证集实测</h3><span data-en="nuScenes · 6,019 frames">nuScenes · 6,019 帧</span></div>
+<p data-en="Both checkpoints use the same V2.1 tracker. Gains in percentage points are calculated before rounding the two scores.">单帧和多帧模型均使用 V2.1 跟踪器。增幅按四舍五入前的原始分数计算，单位为百分点。</p>
+<div id="scores" class="metrics"></div>
+</section>
 <div class="breakdown">
 <div class="chartTitle"><h3 data-en="Class performance">逐类精度对比</h3>
 <div class="choices" id="classModes"><button data-type="ap" data-en="3D AP">检测 AP</button><button data-type="iou" data-en="IoU">分割 IoU</button><button data-type="amota" data-en="AMOTA">跟踪 AMOTA</button></div></div>
@@ -136,12 +142,12 @@
 <div id="byClass"></div>
 </div>
 <div class="plots">
-<div><h3 data-en="Detection precision vs. recall">检测精确率与召回率</h3><div class="selects"><select id="category" aria-label="Class"></select><select id="distance" aria-label="Center distance"><option>0.5 m</option><option>1.0 m</option><option selected>2.0 m</option><option>4.0 m</option></select></div>
+<div><h3 data-en="E50 detection precision vs. recall">E50 检测精确率与召回率</h3><div class="selects"><select id="category" aria-label="Class"></select><select id="distance" aria-label="Center distance"><option>0.5 m</option><option>1.0 m</option><option selected>2.0 m</option><option>4.0 m</option></select></div>
 <div id="pr"></div><p data-en="Change the class and center-distance threshold. Recall on the horizontal axis, precision on the vertical axis.">按类别和中心距离匹配阈值查看。横轴为召回率，纵轴为精确率。</p></div>
-<div><h3 data-en="Segmentation by range">分距离语义分割</h3><div id="rangePlot"></div><p data-en="Horizontal distance to LiDAR. mIoU averages the classes present in each range.">按点到雷达的水平距离分组，分别对各区间有效类别计算 mIoU。</p></div>
+<div><h3 data-en="E50 segmentation by range">E50 分距离语义分割</h3><div id="rangePlot"></div><p data-en="Horizontal distance to LiDAR. mIoU averages the classes present in each range.">按点到雷达的水平距离分组，分别对各区间有效类别计算 mIoU。</p></div>
 </div>
 <div class="matrixBlock">
-<div><p class="kicker">LIDARSEG &nbsp; / &nbsp; 16 × 16</p>
+<div><p class="kicker">LIDARSEG &nbsp; / &nbsp; E50 &nbsp; / &nbsp; 16 × 16</p>
 <h3 data-en="Which classes get confused?">哪些类别容易混淆？</h3>
 <p data-en="Each row is a ground-truth class, each column a predicted class in the same order. Cell color shows the fraction of each row. Tap a cell to inspect point counts, or pick a class to explore its errors.">行表示真实类别，列表示预测类别，顺序相同。颜色深浅表示该行中的占比。点选格子查看点数，或选择类别查看常见误分。</p>
 <div class="selects"><select id="truth" aria-label="Ground truth"></select></div><div id="focusCell" aria-live="polite"></div>
