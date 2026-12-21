@@ -12,9 +12,9 @@
 <link rel="icon" href="mark.svg">
 <link rel="preload" as="image" href="joint.webp?v=50">
 <link rel="stylesheet" href="style.css?v=53">
-<link rel="stylesheet" href="exhibit.css?v=54">
+<link rel="stylesheet" href="exhibit.css?v=55">
 <script src="metrics.js?v=50" defer></script><script src="scenes.js?v=50" defer></script>
-<script src="app.js?v=53" defer></script><script src="exhibit.js?v=54" defer></script>
+<script src="app.js?v=53" defer></script><script src="exhibit.js?v=55" defer></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -39,7 +39,7 @@
 <p class="intro" data-en="One LitePT-S encoder for point-wise segmentation and 3D detection. Online tracking links objects across time in world coordinates.">共享 LitePT-S 编码器，联合预测逐点语义和三维目标框，在世界坐标系下持续跟踪车辆与行人。</p>
 <div class="actions"><a href="#demo" id="watch"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1L13 8 1 15Z" fill="currentColor"/></svg><b data-en="Play film">观看演示</b><small>03:20</small></a>
 <a href="#architecture"><span data-en="Explore the system">查看架构</span> ↓</a></div>
-<a id="glance" href="#results">
+<a id="glance" href="#measured">
 <span class="glanceHeading"><span data-en="Performance targets">性能目标</span><span data-en="See validation ↓">查看实测 ↓</span></span>
 <span class="glanceNumbers">
 <span data-key="mIoU">mIoU<b>80.4</b></span>
@@ -131,9 +131,28 @@
 <p data-en="The four targets cover segmentation, 3D detection and tracking. Select a scene to inspect the E50 predictions. The charts below compare both models over the full validation set.">四项目标覆盖语义分割、三维检测和在线跟踪。点击场景可查看第 50 轮模型的预测，下方图表对比两个模型在完整验证集上的表现。</p></div>
 <div id="objectives"></div>
 <section id="measured" aria-labelledby="measuredTitle">
-<div class="measuredHead"><h3 id="measuredTitle" data-en="E50 validation results">E50 验证集实测</h3><span data-en="nuScenes · 6,019 frames">nuScenes · 6,019 帧</span></div>
-<p data-en="Both checkpoints use the same V2.1 tracker. Gains in percentage points are calculated before rounding the two scores.">单帧和多帧模型均使用 V2.1 跟踪器。增幅按四舍五入前的原始分数计算，单位为百分点。</p>
-<div id="scores" class="metrics"></div>
+<div class="measuredHead"><h3 id="measuredTitle" data-en="Single-frame vs. multi-sweep results">单帧与多帧实测对比</h3><span data-en="nuScenes validation · 6,019 frames">nuScenes 全量验证集 · 6,019 帧</span></div>
+<p class="protocol" data-en="Both systems use epoch 50 weights and the same V2.1 tracker. The multi-sweep model combines the current scan with up to nine earlier scans.">两版系统均使用第 50 轮权重和同一套 V2.1 跟踪器。多帧模型在当前帧基础上，最多融合 9 帧历史点云。</p>
+<div class="e50Comparison">
+  <div class="scoreTable">
+    <table id="scores" aria-labelledby="measuredTitle" aria-describedby="scoreNote">
+      <thead><tr>
+        <th scope="col" data-en="Metric">指标</th>
+        <th scope="col" data-en="Single E50">单帧 E50</th>
+        <th scope="col" data-en="Multi E50">多帧 E50</th>
+        <th scope="col" data-en="Change">变化</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <figure class="velocityComparison" aria-labelledby="velocityTitle">
+    <h4 id="velocityTitle" data-en="Mean velocity error · mAVE">平均速度误差 · mAVE</h4>
+    <div class="velocityChange"><b id="velocityDrop"></b><span data-en="lower">降幅</span></div>
+    <div id="velocityBars"></div>
+    <figcaption id="velocityNote"></figcaption>
+  </figure>
+</div>
+<p id="scoreNote" data-en="The first four changes are in percentage points (pp). For mAVE, lower is better. The reduction is relative to the single-frame error. All changes use unrounded scores.">前四项变化以百分点（pp）表示。mAVE 越低越好，降幅以单帧误差为基准。所有变化均按未四舍五入的原始值计算。</p>
 </section>
 <div class="breakdown">
 <div class="chartTitle"><h3 data-en="Class performance">逐类精度对比</h3>
@@ -156,7 +175,7 @@
 <div><div id="matrix"></div><div class="scale">0% <i></i> 100%</div></div>
 </div>
 <div class="plots">
-<div><h3 data-en="Detection errors ↓">检测误差 ↓</h3><div id="errorPlot"></div><p data-en="Each row uses the single-frame error as its own reference. Velocity error fell by 63.4%.">每行以该项单帧误差为基准。速度误差从 1.310 m/s 降至 0.479 m/s，减少 63.4%。</p></div>
+<div><h3 data-en="Detection errors ↓">检测误差 ↓</h3><div id="errorPlot"></div><p data-en="Each row compares single-frame and multi-sweep errors. Lower values indicate smaller errors.">每行从左到右依次为单帧和多帧实测值，误差越低越好。</p></div>
 <div><h3 data-en="Online tracking errors ↓">在线跟踪误差 ↓</h3><div id="trackPlot"></div><p data-en="Across seven classes, missed detections fell by 8,409, false positives rose by 1,897 and ID switches rose by 37. Evaluation includes tentative tracks.">七类在线跟踪评测计入候选轨迹。漏检减少 8,409 次，误检增加 1,897 次，ID 切换增加 37 次。</p></div>
 </div>
 <div class="study">

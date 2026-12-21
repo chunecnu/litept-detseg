@@ -58,14 +58,26 @@ function scores(){
        <span>${caption}<small aria-hidden="true">↗</small></span>
      </button></div>`;
  }).join('');
- $('#scores').innerHTML=best.main.map((v,i)=>{
-   const a=base.main[i],delta=pct(v-a);
-   return `<div><div class="scoreHeading"><b>${targets[i].key}</b><em>${v>a?'+':''}${delta} pp</em></div>
-     <div class="scorePair"><span>${tr('单帧','Single')}</span><span>${pct(a)}%</span></div>
-     <i style="width:${pct(a)}%"></i>
-     <div class="scorePair"><span>${tr('多帧','Multi')}</span><strong>${pct(v)}%</strong></div>
-     <i style="width:${pct(v)}%"></i></div>`;
- }).join('');
+ const rows=best.main.map((v,i)=>{
+   const a=base.main[i];
+   return [targets[i].key,titles[i],pct(a)+'%',pct(v)+'%',(v>a?'+':'')+pct(v-a)+' pp'];
+ });
+ // TP error order in the public metrics export is mATE, mASE, mAOE, mAVE, mAAE.
+ const single=base.errors[3],multi=best.errors[3];
+ const velocity=v=>v.toFixed(3)+' m/s';
+ const drop=((1-multi/single)*100).toFixed(1)+'%';
+ rows.push(['mAVE',tr('速度误差','Velocity error'),velocity(single),velocity(multi),'−'+drop]);
+ $('#scores tbody').innerHTML=rows.map(([key,label,a,b,delta])=>
+   `<tr><th scope="row">${key} <span>${label}</span></th><td>${a}</td>
+     <td><strong>${b}</strong></td><td>${delta}</td></tr>`
+ ).join('');
+ $('#velocityDrop').textContent=drop;
+ $('#velocityBars').innerHTML=[single,multi].map((v,i)=>
+   `<div><span>${tr(['单帧','多帧'],['Single','Multi'])[i]} E50</span><b>${velocity(v)}</b>
+     <i aria-hidden="true" style="width:${100*v/single}%"></i></div>`
+ ).join('');
+ const reduction=velocity(single-multi);
+ $('#velocityNote').textContent=tr('平均速度误差减少 '+reduction,'Mean velocity error fell by '+reduction);
 }
 $('#objectives').onclick=e=>{
   const b=e.target.closest('button[data-frame]');
